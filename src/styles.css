@@ -1,0 +1,199 @@
+:root {
+  --ink: #1d2b2a;
+  --muted: #536462;
+  --line: #d5dfdd;
+  --page: #f4f8f7;
+  --brand: #0b6b61;
+  --label: #ffd966;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+/* The header stays at the top, so the demo label is always visible. */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  color: var(--brand);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.demo-label {
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  background: var(--label);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.welcome {
+  max-width: 36rem;
+  margin-bottom: 2.5rem;
+}
+
+.welcome p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.card,
+.chat {
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.note {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 320px;
+  padding: 1rem;
+  overflow-y: auto;
+  background: var(--page);
+  border-radius: 8px;
+}
+
+.message {
+  max-width: 80%;
+}
+
+.message p {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.sender {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.support {
+  align-self: flex-start;
+}
+
+.support p {
+  background: white;
+  border: 1px solid var(--line);
+}
+
+.customer {
+  align-self: flex-end;
+}
+
+.customer .sender {
+  display: block;
+  text-align: right;
+}
+
+.customer p {
+  background: var(--brand);
+  color: white;
+}
+
+form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+input,
+button {
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  font: inherit;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #7b8d8a;
+}
+
+button {
+  border: 0;
+  background: var(--brand);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #084f48;
+}
+
+:focus-visible {
+  outline: 3px solid #e09f1f;
+  outline-offset: 2px;
+}
+
+footer {
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
