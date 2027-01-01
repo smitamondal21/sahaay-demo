@@ -36,6 +36,7 @@ header {
   color: var(--brand);
   font-size: 1.4rem;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .demo-label {
@@ -52,31 +53,158 @@ header {
   gap: 0.75rem;
 }
 
-.name {
+header button,
+.plain {
   padding: 0.35rem 0.9rem;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
 }
 
-dialog {
-  width: min(90vw, 28rem);
-  padding: 2.5rem 1.5rem;
-  border: 0;
-  border-radius: 12px;
-  color: var(--ink);
-  text-align: center;
-}
-
-dialog::backdrop {
-  background: rgb(0 0 0 / 55%);
-}
-
-dialog h2 {
+.plain,
+header .plain:hover {
+  border: 1px solid var(--brand);
+  background: white;
   color: var(--brand);
-  font-size: 2rem;
-  line-height: 1.2;
+  text-decoration: none;
 }
 
-dialog form {
+.signed-in {
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  background: #dff3ef;
+  font-size: 0.9rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* The New Year message */
+.party {
+  width: min(92vw, 34rem);
+  padding: 3rem 1.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #e0006c, #8a1fe0, #0b5be0);
+  background-size: 200% 200%;
+  color: white;
+  text-align: center;
+  animation: glow 6s ease-in-out infinite alternate;
+}
+
+.party::backdrop {
+  background: rgb(20 0 45 / 65%);
+}
+
+.party h2,
+.party p,
+.party form {
+  position: relative;
+}
+
+.party h2 {
+  font-size: clamp(2.2rem, 9vw, 3.2rem);
+  line-height: 1.1;
+}
+
+.party p {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
+.party .party-icons {
+  font-size: 2.5rem;
+}
+
+.party form {
   justify-content: center;
+}
+
+.party form button,
+.party form button:hover {
+  padding: 0.7rem 1.4rem;
+  background: var(--label);
+  color: var(--ink);
+}
+
+.confetti {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(36rem) rotate(720deg);
+  }
+}
+
+@keyframes glow {
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+/* People who turn off animations on their device see a still version. */
+@media (prefers-reduced-motion: reduce) {
+  .party,
+  .confetti {
+    animation: none;
+  }
+
+  .confetti {
+    display: none;
+  }
+}
+
+/* The help widget stays in the bottom corner. */
+.help {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1;
+  width: fit-content;
+  max-width: min(20rem, calc(100vw - 2rem));
+  border: 2px solid var(--brand);
+  border-radius: 12px;
+  background: white;
+}
+
+.help summary {
+  padding: 0.6rem 1rem;
+  color: var(--brand);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.help ol {
+  margin: 0;
+  padding: 0 1.25rem 1rem 2.25rem;
+}
+
+.login {
+  max-width: 26rem;
+}
+
+.login form {
+  flex-direction: column;
+}
+
+.login input {
+  flex: none;
+}
+
+.login .error {
+  min-height: 1.5rem;
+  margin: 0;
+  color: #a3152a;
+}
+
+.login a {
+  color: var(--brand);
 }
 
 main {
@@ -127,9 +255,23 @@ h2 {
   font-size: 1.05rem;
 }
 
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
 .card p {
-  margin: 0;
+  margin: 0 0 1rem;
   color: var(--muted);
+}
+
+.ask,
+.ask:hover {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.35rem 0.8rem;
+  background: #dff3ef;
+  color: var(--brand);
 }
 
 .note {
@@ -225,8 +367,30 @@ button:hover {
 }
 
 footer {
-  padding: 1.5rem;
+  padding: 1.5rem 1.5rem 5rem;
   color: var(--muted);
   font-size: 0.9rem;
   text-align: center;
+}
+
+/* These last rules fit the header on phones. */
+@media (max-width: 480px) {
+  header {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .logo {
+    font-size: 1.15rem;
+  }
+
+  .header-right {
+    gap: 0.4rem;
+  }
+
+  .demo-label,
+  header button,
+  .plain {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.85rem;
+  }
 }

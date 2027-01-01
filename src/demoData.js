@@ -22,6 +22,8 @@ export const startingMessages = [
   { from: 'support', text: 'Ask me about an order, a return, or how to contact support.' },
 ]
 
+export const orderUpdate = 'Sample order DEMO-1001 is on its way and should arrive in 2 days.'
+
 // The chat looks for these words in a message and shows the matching reply.
 // It checks from top to bottom and uses the first match.
 export const replies = [
@@ -31,7 +33,7 @@ export const replies = [
   },
   {
     words: ['order', 'delivery', 'package', 'track'],
-    text: 'Sample order DEMO-1001 is on its way and should arrive in 2 days.',
+    text: orderUpdate,
   },
   {
     words: ['contact', 'support', 'hours', 'human', 'agent'],

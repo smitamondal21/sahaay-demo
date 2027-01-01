@@ -1,16 +1,53 @@
 import { useEffect, useRef, useState } from 'react'
-import { defaultReply, faqs as builtInFaqs, replies, startingMessages } from './demoData.js'
+import {
+  defaultReply,
+  faqs as builtInFaqs,
+  orderUpdate,
+  replies,
+  startingMessages,
+} from './demoData.js'
+import Greeting from './Greeting.jsx'
+import Login from './Login.jsx'
 import { loadFaqs, supabase } from './supabase.js'
 
-// Picks a prewritten reply. There is no AI here, only word matching.
-function findReply(message) {
+// Picks a prewritten reply. There is no AI here, only text matching.
+function findReply(message, faqs) {
   const text = message.toLowerCase()
+  if (text.includes('where is my order')) return orderUpdate
+
+  const faq = faqs.find((item) => item.question.toLowerCase() === text)
+  if (faq) return faq.answer
+
   const match = replies.find((reply) => reply.words.some((word) => text.includes(word)))
   return match ? match.text : defaultReply
 }
 
-function Chat() {
-  const [messages, setMessages] = useState(startingMessages)
+function Faqs({ faqs, status, onAsk }) {
+  return (
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Common questions</h2>
+      <p className="note" role="status">{status}</p>
+      <div className="cards">
+        {faqs.map((faq) => (
+          <article className="card" key={faq.id ?? faq.question}>
+            <h3>{faq.question}</h3>
+            <p>{faq.answer}</p>
+            <button
+              type="button"
+              className="ask"
+              aria-label={`Ask in chat: ${faq.question}`}
+              onClick={() => onAsk(faq.question)}
+            >
+              Ask in chat
+            </button>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Chat({ messages, onSend, chatRef }) {
   const [draft, setDraft] = useState('')
   const listRef = useRef(null)
 
@@ -23,17 +60,12 @@ function Chat() {
     event.preventDefault() // Stops the browser from reloading the page.
     const text = draft.trim()
     if (!text) return
-
-    setMessages([
-      ...messages,
-      { from: 'customer', text },
-      { from: 'support', text: findReply(text) },
-    ])
+    onSend(text)
     setDraft('')
   }
 
   return (
-    <section className="chat" aria-labelledby="chat-title">
+    <section className="chat" aria-labelledby="chat-title" ref={chatRef}>
       <h2 id="chat-title">Chat with us</h2>
       <p className="note">Replies are prewritten. Please don't enter personal details.</p>
 
@@ -62,11 +94,26 @@ function Chat() {
   )
 }
 
-function Faqs() {
+function HelpWidget() {
+  return (
+    <details className="help">
+      <summary>Need help?</summary>
+      <ol>
+        <li>Find a question you like under "Common questions".</li>
+        <li>Select "Ask in chat" on its card. Sahaay sends it for you.</li>
+        <li>Read the reply in the chat, or type your own question there.</li>
+      </ol>
+    </details>
+  )
+}
+
+function Home() {
   const [faqs, setFaqs] = useState(supabase ? [] : builtInFaqs)
   const [status, setStatus] = useState(
     supabase ? 'Loading from Supabase...' : 'Built-in FAQs: Supabase is not connected yet.',
   )
+  const [messages, setMessages] = useState(startingMessages)
+  const chatRef = useRef(null)
 
   useEffect(() => {
     if (!supabase) return
@@ -83,52 +130,21 @@ function Faqs() {
       })
   }, [])
 
-  return (
-    <section aria-labelledby="faq-title">
-      <h2 id="faq-title">Common questions</h2>
-      <p className="note" role="status">{status}</p>
-      <div className="cards">
-        {faqs.map((faq) => (
-          <article className="card" key={faq.id ?? faq.question}>
-            <h3>{faq.question}</h3>
-            <p>{faq.answer}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  )
-}
+  function send(text) {
+    setMessages((current) => [
+      ...current,
+      { from: 'customer', text },
+      { from: 'support', text: findReply(text, faqs) },
+    ])
+  }
 
-// The name in the top right corner. Selecting it opens a New Year message.
-function Greeting() {
-  const dialogRef = useRef(null)
+  function askInChat(question) {
+    send(question)
+    chatRef.current.scrollIntoView({ block: 'center' })
+  }
 
   return (
     <>
-      <button type="button" className="name" onClick={() => dialogRef.current.showModal()}>
-        Smita
-      </button>
-      <dialog ref={dialogRef} aria-labelledby="greeting-title">
-        <h2 id="greeting-title">Happy New Year 2027</h2>
-        <form method="dialog">
-          <button type="submit">Close</button>
-        </form>
-      </dialog>
-    </>
-  )
-}
-
-export default function App() {
-  return (
-    <>
-      <header>
-        <span className="logo">Sahaay</span>
-        <div className="header-right">
-          <span className="demo-label">Demo data</span>
-          <Greeting />
-        </div>
-      </header>
-
       <main>
         <section className="welcome">
           <h1>I am your personal assistant - Please share your query</h1>
@@ -138,10 +154,56 @@ export default function App() {
           </p>
         </section>
 
-        <Faqs />
-
-        <Chat />
+        <Faqs faqs={faqs} status={status} onAsk={askInChat} />
+        <Chat messages={messages} onSend={send} chatRef={chatRef} />
       </main>
+      <HelpWidget />
+    </>
+  )
+}
+
+export default function App() {
+  const [page, setPage] = useState(window.location.hash)
+  const [user, setUser] = useState(null)
+
+  // The login page lives at #login, so the browser's Back button works.
+  useEffect(() => {
+    const update = () => setPage(window.location.hash)
+    window.addEventListener('hashchange', update)
+    return () => window.removeEventListener('hashchange', update)
+  }, [])
+
+  // Supabase tells us when someone logs in or out.
+  useEffect(() => {
+    if (!supabase) return
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  const showLogin = page === '#login' && !user
+
+  return (
+    <>
+      <header>
+        <a className="logo" href="#home">Sahaay</a>
+        <div className="header-right">
+          <span className="demo-label">Demo data</span>
+          {user ? (
+            <button type="button" className="plain" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
+              Log out
+            </button>
+          ) : (
+            <a className="plain" href="#login">Log in</a>
+          )}
+          <Greeting />
+        </div>
+      </header>
+
+      {user && <p className="signed-in">Logged in as {user.email}</p>}
+
+      {showLogin ? <Login onDone={() => { window.location.hash = '#home' }} /> : <Home />}
 
       <footer>Classroom demo. The company, orders and answers are fictional.</footer>
     </>
