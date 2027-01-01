@@ -109,7 +109,7 @@ export default function App() {
 
       <main>
         <section className="welcome">
-          <h1>How can we help?</h1>
+          <h1>I am your personal assistant - Please share your query</h1>
           <p>
             Sahaay is a pretend customer support desk. Browse the common questions or send a
             message in the chat.
