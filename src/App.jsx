@@ -243,15 +243,8 @@ function Home() {
 }
 
 export default function App() {
-  const [page, setPage] = useState(window.location.hash)
-  const [user, setUser] = useState(null)
-
-  // The login page lives at #login, so the browser's Back button works.
-  useEffect(() => {
-    const update = () => setPage(window.location.hash)
-    window.addEventListener('hashchange', update)
-    return () => window.removeEventListener('hashchange', update)
-  }, [])
+  // undefined means we are still checking, and null means nobody is logged in.
+  const [user, setUser] = useState(supabase ? undefined : null)
 
   // Supabase tells us when someone logs in or out.
   useEffect(() => {
@@ -262,28 +255,29 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
-  const showLogin = page === '#login' && !user
+  // Without Supabase there is no way to log in, so the built-in demo stays open.
+  const canEnter = Boolean(user) || !supabase
 
   return (
     <>
       <header>
-        <a className="logo" href="#home">Sahaay</a>
+        <span className="logo">Sahaay</span>
         <div className="header-right">
           <span className="demo-label">Demo data</span>
-          {user ? (
+          {user && (
             <button type="button" className="plain" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
               Log out
             </button>
-          ) : (
-            <a className="plain" href="#login">Log in</a>
           )}
-          <Greeting />
+          {canEnter && <Greeting />}
         </div>
       </header>
 
       {user && <p className="signed-in">Logged in as {user.email}</p>}
 
-      {showLogin ? <Login onDone={() => { window.location.hash = '#home' }} /> : <Home />}
+      {canEnter && <Home />}
+      {!canEnter && user === undefined && <main>Loading...</main>}
+      {!canEnter && user === null && <Login />}
 
       <footer>Classroom demo. The company, orders and answers are fictional.</footer>
     </>

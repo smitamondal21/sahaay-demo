@@ -2,7 +2,7 @@
 
 A small React + Vite website for the classroom. Everything in it is fictional.
 The FAQ cards load from Supabase. The chat uses word matching and prewritten replies.
-There is no AI. Logging in is optional and uses Supabase Auth.
+There is no AI. Visitors must log in, using Supabase Auth, to see the page.
 
 ## Run it
 
