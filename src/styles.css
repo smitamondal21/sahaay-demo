@@ -23,7 +23,7 @@ body {
 header {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -76,6 +76,73 @@ header .plain:hover {
   font-size: 0.9rem;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+/* The small chat beside a question */
+.mini-chat {
+  z-index: 2;
+  padding: 0.75rem;
+  border: 2px solid var(--brand);
+  border-radius: 12px;
+  background: white;
+  scroll-margin: 5rem 0; /* Keeps it clear of the header and help button. */
+}
+
+.mini-chat.right,
+.mini-chat.left {
+  position: absolute;
+  top: 0;
+  width: 320px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 20%);
+}
+
+.mini-chat.right {
+  left: calc(100% + 10px);
+}
+
+.mini-chat.left {
+  right: calc(100% + 10px);
+}
+
+.mini-chat.below {
+  margin-top: 1rem;
+}
+
+.mini-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.mini-title button,
+.mini-title button:hover {
+  padding: 0.2rem 0.6rem;
+  background: #dff3ef;
+  color: var(--brand);
+}
+
+.mini-chat .messages {
+  height: 210px;
+  padding: 0.75rem;
+}
+
+.mini-chat .message p {
+  margin: 0;
+  color: inherit;
+}
+
+.mini-chat .customer p {
+  color: white;
+}
+
+.mini-chat form {
+  margin-top: 0.6rem;
+}
+
+.mini-chat form input,
+.mini-chat form button {
+  padding: 0.5rem 0.7rem;
 }
 
 /* The New Year message */
@@ -256,6 +323,7 @@ h2 {
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
 }

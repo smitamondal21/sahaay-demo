@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   defaultReply,
   faqs as builtInFaqs,
@@ -22,32 +22,8 @@ function findReply(message, faqs) {
   return match ? match.text : defaultReply
 }
 
-function Faqs({ faqs, status, onAsk }) {
-  return (
-    <section aria-labelledby="faq-title">
-      <h2 id="faq-title">Common questions</h2>
-      <p className="note" role="status">{status}</p>
-      <div className="cards">
-        {faqs.map((faq) => (
-          <article className="card" key={faq.id ?? faq.question}>
-            <h3>{faq.question}</h3>
-            <p>{faq.answer}</p>
-            <button
-              type="button"
-              className="ask"
-              aria-label={`Ask in chat: ${faq.question}`}
-              onClick={() => onAsk(faq.question)}
-            >
-              Ask in chat
-            </button>
-          </article>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function Chat({ messages, onSend, chatRef }) {
+// The message list and input box, used by the main chat and the small chats.
+function Conversation({ messages, onSend }) {
   const [draft, setDraft] = useState('')
   const listRef = useRef(null)
 
@@ -65,10 +41,7 @@ function Chat({ messages, onSend, chatRef }) {
   }
 
   return (
-    <section className="chat" aria-labelledby="chat-title" ref={chatRef}>
-      <h2 id="chat-title">Chat with us</h2>
-      <p className="note">Replies are prewritten. Please don't enter personal details.</p>
-
+    <>
       <div className="messages" ref={listRef} role="log" aria-label="Chat messages" tabIndex={0}>
         {messages.map((message, index) => (
           <div key={index} className={`message ${message.from}`}>
@@ -83,13 +56,135 @@ function Chat({ messages, onSend, chatRef }) {
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Try: Where is my order?"
+          placeholder="Type your question"
           aria-label="Your message"
           autoComplete="off"
           maxLength={300}
         />
         <button type="submit">Send</button>
       </form>
+    </>
+  )
+}
+
+// A question and its reply, ready to add to a chat.
+function exchange(text, faqs) {
+  return [
+    { from: 'customer', text },
+    { from: 'support', text: findReply(text, faqs) },
+  ]
+}
+
+// The small chat that opens beside one question.
+function MiniChat({ question, faqs, onClose }) {
+  const [messages, setMessages] = useState(() => exchange(question, faqs))
+  const [side, setSide] = useState('below')
+  const boxRef = useRef(null)
+  const closeRef = useRef(null)
+
+  // Open to the right of the card, or the left, or below if neither side has room.
+  useLayoutEffect(() => {
+    function chooseSide() {
+      const card = boxRef.current.parentElement.getBoundingClientRect()
+      const space = 340 // The width of the small chat plus a gap, in pixels.
+      const pageWidth = document.documentElement.clientWidth
+      if (card.right + space <= pageWidth) setSide('right')
+      else if (card.left >= space) setSide('left')
+      else setSide('below')
+    }
+    chooseSide()
+    window.addEventListener('resize', chooseSide)
+    return () => window.removeEventListener('resize', chooseSide)
+  }, [])
+
+  useEffect(() => {
+    closeRef.current.focus({ preventScroll: true })
+    boxRef.current.scrollIntoView({ block: 'nearest' })
+  }, [])
+
+  return (
+    <section
+      className={`mini-chat ${side}`}
+      ref={boxRef}
+      aria-label={`Chat about: ${question}`}
+      onKeyDown={(event) => event.key === 'Escape' && onClose()}
+    >
+      <div className="mini-title">
+        <strong>Chat</strong>
+        <button type="button" ref={closeRef} onClick={onClose}>Close</button>
+      </div>
+      <Conversation
+        messages={messages}
+        onSend={(text) => setMessages((current) => [...current, ...exchange(text, faqs)])}
+      />
+    </section>
+  )
+}
+
+function FaqCard({ faq, faqs, isOpen, onToggle }) {
+  const buttonRef = useRef(null)
+
+  function close() {
+    onToggle()
+    buttonRef.current.focus()
+  }
+
+  return (
+    <article className="card">
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+      <button
+        type="button"
+        className="ask"
+        ref={buttonRef}
+        aria-label={`Ask in chat: ${faq.question}`}
+        aria-expanded={isOpen}
+        onClick={onToggle}
+      >
+        Ask in chat
+      </button>
+      {isOpen && <MiniChat question={faq.question} faqs={faqs} onClose={close} />}
+    </article>
+  )
+}
+
+function Faqs({ faqs, status }) {
+  const [openCard, setOpenCard] = useState(null) // Only one small chat is open at a time.
+
+  return (
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Common questions</h2>
+      <p className="note" role="status">{status}</p>
+      <div className="cards">
+        {faqs.map((faq) => {
+          const id = faq.id ?? faq.question
+          const isOpen = openCard === id
+          return (
+            <FaqCard
+              key={id}
+              faq={faq}
+              faqs={faqs}
+              isOpen={isOpen}
+              onToggle={() => setOpenCard(isOpen ? null : id)}
+            />
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+function Chat({ faqs }) {
+  const [messages, setMessages] = useState(startingMessages)
+
+  return (
+    <section className="chat" aria-labelledby="chat-title">
+      <h2 id="chat-title">Chat with us</h2>
+      <p className="note">Replies are prewritten. Please don't enter personal details.</p>
+      <Conversation
+        messages={messages}
+        onSend={(text) => setMessages((current) => [...current, ...exchange(text, faqs)])}
+      />
     </section>
   )
 }
@@ -100,8 +195,8 @@ function HelpWidget() {
       <summary>Need help?</summary>
       <ol>
         <li>Find a question you like under "Common questions".</li>
-        <li>Select "Ask in chat" on its card. Sahaay sends it for you.</li>
-        <li>Read the reply in the chat, or type your own question there.</li>
+        <li>Select "Ask in chat" on its card. A small chat opens with the reply.</li>
+        <li>Type another question there, or select "Close" when you are done.</li>
       </ol>
     </details>
   )
@@ -112,8 +207,6 @@ function Home() {
   const [status, setStatus] = useState(
     supabase ? 'Loading from Supabase...' : 'Built-in FAQs: Supabase is not connected yet.',
   )
-  const [messages, setMessages] = useState(startingMessages)
-  const chatRef = useRef(null)
 
   useEffect(() => {
     if (!supabase) return
@@ -130,19 +223,6 @@ function Home() {
       })
   }, [])
 
-  function send(text) {
-    setMessages((current) => [
-      ...current,
-      { from: 'customer', text },
-      { from: 'support', text: findReply(text, faqs) },
-    ])
-  }
-
-  function askInChat(question) {
-    send(question)
-    chatRef.current.scrollIntoView({ block: 'center' })
-  }
-
   return (
     <>
       <main>
@@ -154,8 +234,8 @@ function Home() {
           </p>
         </section>
 
-        <Faqs faqs={faqs} status={status} onAsk={askInChat} />
-        <Chat messages={messages} onSend={send} chatRef={chatRef} />
+        <Faqs faqs={faqs} status={status} />
+        <Chat faqs={faqs} />
       </main>
       <HelpWidget />
     </>
