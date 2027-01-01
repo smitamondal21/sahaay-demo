@@ -99,12 +99,34 @@ function Faqs() {
   )
 }
 
+// The name in the top right corner. Selecting it opens a New Year message.
+function Greeting() {
+  const dialogRef = useRef(null)
+
+  return (
+    <>
+      <button type="button" className="name" onClick={() => dialogRef.current.showModal()}>
+        Smita
+      </button>
+      <dialog ref={dialogRef} aria-labelledby="greeting-title">
+        <h2 id="greeting-title">Happy New Year 2027</h2>
+        <form method="dialog">
+          <button type="submit">Close</button>
+        </form>
+      </dialog>
+    </>
+  )
+}
+
 export default function App() {
   return (
     <>
       <header>
         <span className="logo">Sahaay</span>
-        <span className="demo-label">Demo data</span>
+        <div className="header-right">
+          <span className="demo-label">Demo data</span>
+          <Greeting />
+        </div>
       </header>
 
       <main>
