@@ -8,6 +8,7 @@ import {
 } from './demoData.js'
 import Greeting from './Greeting.jsx'
 import Login from './Login.jsx'
+import Requests from './Requests.jsx'
 import { loadFaqs, supabase } from './supabase.js'
 
 // Picks a prewritten reply. There is no AI here, only text matching.
@@ -202,7 +203,7 @@ function HelpWidget() {
   )
 }
 
-function Home() {
+function Home({ user }) {
   const [faqs, setFaqs] = useState(supabase ? [] : builtInFaqs)
   const [status, setStatus] = useState(
     supabase ? 'Loading from Supabase...' : 'Built-in FAQs: Supabase is not connected yet.',
@@ -234,6 +235,7 @@ function Home() {
           </p>
         </section>
 
+        {user && <Requests />}
         <Faqs faqs={faqs} status={status} />
         <Chat faqs={faqs} />
       </main>
@@ -275,7 +277,7 @@ export default function App() {
 
       {user && <p className="signed-in">Logged in as {user.email}</p>}
 
-      {canEnter && <Home />}
+      {canEnter && <Home key={user?.id} user={user} />}
       {!canEnter && user === undefined && <main>Loading...</main>}
       {!canEnter && user === null && <Login />}
 

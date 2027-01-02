@@ -19,3 +19,28 @@ export async function loadFaqs() {
   if (error) throw error
   return data
 }
+
+const requestColumns = 'id, subject, details, status, created_at'
+
+// The database returns only the logged-in person's own requests.
+export async function loadRequests() {
+  const { data, error } = await supabase
+    .from('support_requests')
+    .select(requestColumns)
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return data
+}
+
+// The database fills in who sent it, the status and the date.
+export async function addRequest(subject, details) {
+  const { data, error } = await supabase
+    .from('support_requests')
+    .insert({ subject, details })
+    .select(requestColumns)
+    .single()
+
+  if (error) throw error
+  return data
+}

@@ -76,6 +76,91 @@ header .plain:hover {
   overflow-wrap: anywhere;
 }
 
+/* Support requests */
+.requests {
+  margin-bottom: 2.5rem;
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.requests-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 2rem;
+}
+
+.requests form {
+  flex-direction: column;
+  margin: 0;
+}
+
+.requests input {
+  flex: none;
+}
+
+.requests textarea {
+  padding: 0.7rem 1rem;
+  border: 1px solid #7b8d8a;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.requests form p,
+.requests h3 {
+  margin: 0;
+}
+
+.sent {
+  color: var(--brand);
+}
+
+.requests .error {
+  color: #a3152a;
+}
+
+.requests ul {
+  max-height: 20rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.requests li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.requests li p {
+  margin: 0.25rem 0;
+  white-space: pre-line;
+}
+
+.requests small {
+  color: var(--muted);
+}
+
+.request-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.request-status {
+  flex: none;
+  padding: 0.1rem 0.6rem;
+  border-radius: 6px;
+  background: #dff3ef;
+  color: var(--brand);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 /* The small chat beside a question */
 .mini-chat {
   z-index: 2;

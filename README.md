@@ -21,7 +21,7 @@ Open `src/demoData.js`, edit a chat reply and save. The page updates by itself.
 
 ## Connect Supabase
 
-1. Run the SQL in `supabase/migrations` once, using the Supabase SQL Editor.
+1. Run each SQL file in `supabase/migrations` once, in date order, using the Supabase SQL Editor.
 2. Copy `.env.example` to `.env.local`, unless `.env.local` already exists.
 3. Fill in the Project URL and the publishable key (it starts with `sb_publishable_`).
 4. Stop the site with Ctrl+C and run `npm run dev` again.
